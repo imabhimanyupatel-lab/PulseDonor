@@ -1,0 +1,115 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (request.auth.token.email == 'imabhimanyupatel@gmail.com' &&
+         request.auth.token.email_verified == true)
+      );
+    }
+
+    function isValidBloodGroup(bg) {
+      return bg is string && bg in ['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'];
+    }
+
+    function isValidGender(g) {
+      return g is string && g in ['Male', 'Female', 'Other', 'Prefer not to say'];
+    }
+
+    function isValidDonor(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 80 &&
+        isValidBloodGroup(data.bloodGroup) &&
+        data.phone is string && data.phone.size() >= 6 && data.phone.size() <= 25 &&
+        (!('alternatePhone' in data) || (data.alternatePhone is string && data.alternatePhone.size() >= 1 && data.alternatePhone.size() <= 25)) &&
+        (!('email' in data) || (data.email is string && data.email.size() >= 1 && data.email.size() <= 100)) &&
+        data.city is string && data.city.size() >= 2 && data.city.size() <= 60 &&
+        (!('address' in data) || (data.address is string && data.address.size() >= 1 && data.address.size() <= 160)) &&
+        data.age is int && data.age >= 18 && data.age <= 65 &&
+        isValidGender(data.gender) &&
+        data.available is bool &&
+        (!('lastDonationDate' in data) || (data.lastDonationDate is string && data.lastDonationDate.size() >= 1 && data.lastDonationDate.size() <= 20)) &&
+        data.donationCount is int && data.donationCount >= 0 && data.donationCount <= 500 &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() >= 1 && data.notes.size() <= 300)) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // Collection-group read authority for verified admin
+    match /{path=**}/donors/{donorId} {
+      allow get: if isAdmin() && isValidId(donorId);
+      allow list: if isAdmin();
+    }
+
+    match /users/{userId}/donors/{donorId} {
+      allow get: if (isOwner(userId) || isAdmin()) && isValidId(donorId);
+      allow list: if isOwner(userId) || isAdmin();
+
+      allow create: if (isOwner(userId) || isAdmin()) &&
+                       isValidId(donorId) &&
+                       isValidDonor(incoming(), userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'fullName', 'bloodGroup', 'phone',
+                         'city', 'age', 'gender', 'available',
+                         'donationCount', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'fullName', 'bloodGroup', 'phone',
+                         'alternatePhone', 'email', 'city', 'address',
+                         'age', 'gender', 'available', 'lastDonationDate',
+                         'donationCount', 'notes', 'createdAt', 'updatedAt'
+                       ]);
+
+      allow update: if (isOwner(userId) || isAdmin()) &&
+                       isValidId(donorId) &&
+                       isValidDonor(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt && (
+                         isAdmin() ||
+                         // Action: Full edit of donor registration & contact details
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'fullName', 'bloodGroup', 'phone', 'alternatePhone',
+                           'email', 'city', 'address', 'age', 'gender',
+                           'available', 'lastDonationDate', 'donationCount',
+                           'notes', 'updatedAt'
+                         ]) ||
+                         // Action: Toggle availability status
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'available', 'updatedAt'
+                         ]) ||
+                         // Action: Log donation today
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'donationCount', 'lastDonationDate', 'available', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if (isOwner(userId) || isAdmin()) && isValidId(donorId);
+    }
+  }
+}

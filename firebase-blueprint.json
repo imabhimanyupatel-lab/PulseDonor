@@ -1,0 +1,98 @@
+{
+  "entities": {
+    "Donor": {
+      "title": "Donor",
+      "description": "Blood donor registration and contact details record managed by an authenticated coordinator.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the coordinator who owns this donor record."
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Donor full legal or preferred name (2-80 characters)."
+        },
+        "bloodGroup": {
+          "type": "string",
+          "enum": ["O+", "O-", "A+", "A-", "B+", "B-", "AB+", "AB-"],
+          "description": "ABO and Rh blood group classification."
+        },
+        "phone": {
+          "type": "string",
+          "description": "Primary contact telephone number (6-25 characters)."
+        },
+        "alternatePhone": {
+          "type": "string",
+          "description": "Optional secondary or emergency phone number (1-25 characters)."
+        },
+        "email": {
+          "type": "string",
+          "description": "Optional donor email address (1-100 characters)."
+        },
+        "city": {
+          "type": "string",
+          "description": "Donor city or neighborhood locality (2-60 characters)."
+        },
+        "address": {
+          "type": "string",
+          "description": "Optional street address for donor records (1-160 characters)."
+        },
+        "age": {
+          "type": "integer",
+          "description": "Donor age in years (18-65)."
+        },
+        "gender": {
+          "type": "string",
+          "enum": ["Male", "Female", "Other", "Prefer not to say"],
+          "description": "Donor gender selection."
+        },
+        "available": {
+          "type": "boolean",
+          "description": "Whether the donor is currently eligible and available to donate."
+        },
+        "lastDonationDate": {
+          "type": "string",
+          "description": "Optional ISO date string (YYYY-MM-DD) of the donor's most recent donation."
+        },
+        "donationCount": {
+          "type": "integer",
+          "description": "Total recorded blood donations (0-500)."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional contact preferences or eligibility notes (1-300 characters)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the donor was registered. Clients must submit FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the donor record was last updated. Clients must submit FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "fullName",
+        "bloodGroup",
+        "phone",
+        "city",
+        "age",
+        "gender",
+        "available",
+        "donationCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/donors/{donorId}": {
+      "schema": { "$ref": "#/entities/Donor" },
+      "description": "User-isolated subcollection storing registered blood donor contact records."
+    }
+  }
+}

@@ -1,0 +1,28 @@
+<resources>
+    <string name="app_name">PulseDonor</string>
+    <string name="app_tagline">Blood Donor &amp; Contact Registry</string>
+    <string name="auth_headline">Every Second Counts.\nKeep Donors Within Reach.</string>
+    <string name="auth_subtitle">Register verified blood donors, maintain up-to-date contact records, and coordinate life-saving outreach seamlessly in the cloud.</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="sign_out">Sign out</string>
+    <string name="register_donor">Register Donor</string>
+    <string name="edit_donor">Edit Donor Record</string>
+    <string name="search_donors_hint">Search name, phone, city, or email</string>
+    <string name="empty_donors_title">No donor records yet</string>
+    <string name="empty_donors_subtitle">Register your first blood donor to build a searchable, cloud-synced contact directory.</string>
+    <string name="no_matching_donors_title">No matching donors</string>
+    <string name="no_matching_donors_subtitle">Try clearing your search query or switching the blood group filter.</string>
+    <string name="clear_filters">Clear Filters</string>
+    <string name="action_call">Call</string>
+    <string name="action_sms">SMS</string>
+    <string name="action_email">Email</string>
+    <string name="action_copy_phone">Copy Phone</string>
+    <string name="status_available">Available</string>
+    <string name="status_cooldown">Cooldown</string>
+    <string name="delete_donor_title">Remove Donor Record?</string>
+    <string name="delete_donor_message">This permanently deletes the donor contact record from your Firebase registry.</string>
+    <string name="delete_confirm">Remove</string>
+    <string name="cancel">Cancel</string>
+    <string name="save_record">Save Donor Record</string>
+    <string name="log_donation_today">Log Donation Today</string>
+</resources>
